@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotForge — AI Video Prompt Compiler & Preflight Checker</title>
+<meta name="description" content="Compile timed, action-dense prompts for Seedance, Kling, Veo, Runway and more — and catch GIF-like, drifting shots before you spend generation quota.">
+<style>
+:root{--bg:#0b0e14;--card:#141926;--line:#26304a;--text:#e8ecf6;--muted:#9aa7c2;--accent:#ffb454;--good:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 80% -10%,#24304f,transparent),var(--bg);color:var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(28px,5vw,44px);margin:6px 0}h1 span{color:var(--accent)}
+.sub{color:var(--muted);max-width:760px;line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0d1220;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;font:inherit;font-size:14px}
+textarea{min-height:74px;resize:vertical}textarea.beats{min-height:128px;font-family:ui-monospace,monospace;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+button{background:var(--accent);color:#1a1206;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.score{font-size:44px;font-weight:800}.score small{font-size:16px;color:var(--muted)}
+#verdict{font-weight:700;margin:2px 0 10px}
+ul{margin:8px 0;padding-left:18px;line-height:1.6;color:var(--muted);font-size:14px}
+pre{white-space:pre-wrap;background:#0d1220;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:13px;line-height:1.55;max-height:380px;overflow:auto}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+a{color:var(--accent)}footer{color:var(--muted);margin-top:26px;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="letter-spacing:.18em;color:var(--accent);font-size:12px;font-weight:700">SHOTFORGE · OPEN SOURCE</div>
+  <h1>Stop generating <span>moving GIFs.</span></h1>
+  <p class="sub">ShotForge compiles a structured shot brief into a timed, action-dense prompt for Seedance, Kling, Veo, Runway, PixVerse, Hailuo and Wan — then preflight-checks it for timeline gaps, weak action density, missing contact points and consistency drift <b>before</b> you spend generation quota. Free, no sign-up, runs entirely in your browser.</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="row">
+        <div><label>Model</label><select id="model">
+          <option value="seedance">Seedance</option><option value="kling">Kling</option>
+          <option value="veo">Veo</option><option value="runway">Runway Gen-4</option>
+          <option value="pixverse">PixVerse</option><option value="hailuo">Hailuo</option>
+          <option value="wan">Wan</option><option value="generic">Generic</option></select></div>
+        <div><label>Duration (s)</label><input id="duration" type="number" value="5" min="1" max="30"></div>
+        <div><label>Aspect</label><select id="aspect"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select></div>
+      </div>
+      <label>Subject</label><input id="subject" value="a single white-and-red running shoe with a translucent air sole">
+      <label>Scene</label><input id="scene" value="a wet black studio floor with a shallow sheet of water">
+      <label>Style</label><input id="style" value="photorealistic product film, crisp reflections, palette of black, white, red">
+      <label>Camera</label><input id="camera" value="low tracking shot at floor level, slight handheld lag">
+      <label>Action beats — one per line: <code>start-end | action | contact | reaction | end state</code></label>
+      <textarea class="beats" id="beats">0-1.2 | the shoe drops and strikes the water toe-first | toe cap breaks the water sheet | a crown splash rises around the toe | shoe half-submerged, splash at peak
+1.2-2.8 | the shoe slides forward and rolls onto its side | sole edge carves a V-shaped wake | droplets arc off the heel | shoe on its side, wake spreading
+2.8-5 | the shoe rocks back upright and settles | sole presses flat into the water film | ripples expand to the frame edges | shoe upright, logo readable</textarea>
+      <label>Consistency locks (one per line)</label>
+      <textarea id="locks">same shoe model and red accent placement in every frame
+no second shoe appears</textarea>
+      <label>Negative constraints (comma separated)</label>
+      <input id="negative" value="extra shoes, warped logo, text, watermark, morphing">
+      <div class="btns"><button id="run">Compile &amp; check</button>
+      <button class="ghost" id="bad">Load a bad example</button></div>
+    </section>
+
+    <section class="card">
+      <div class="score"><span id="score">–</span><small>/100</small></div>
+      <div id="verdict">Fill the brief, then compile.</div>
+      <ul id="findings"></ul>
+      <label>Compiled prompt</label>
+      <pre id="out">Your prompt will appear here.</pre>
+      <div class="btns"><button id="copy">Copy prompt</button>
+      <button class="ghost" id="download">Download shot brief (.md)</button></div>
+    </section>
+  </div>
+
+  <footer>
+    CLI + agent skill + model profiles on GitHub:
+    <a href="https://github.com/nligu777-create/shotforge-ai-video">github.com/nligu777-create/shotforge-ai-video</a>.
+    If ShotForge saves you one wasted generation, a ⭐ star helps other creators find it.
+    Prompt budgets are editable defaults, not official platform limits — verify on your platform.
+  </footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const VERBS=new Set("run runs jump jumps strike strikes hit hits grab grabs throw throws catch catches turn turns spin spins fall falls rise rises open opens close closes push pushes pull pulls fire fires explode explodes crash crashes splash splashes pour pours lift lifts drop drops slide slides roll rolls wave waves nod nods walk walks drive drives fly flies dive dives kick kicks punch punches block blocks charge charges dodge dodges land lands launch launches shatter shatters rock rocks settle settles expand expands rotate rotates recoil recoils track tracks lower lowers raise raises".split(" "));
+const FILLER=new Set(["beautiful","stunning","epic","cinematic","amazing","breathtaking","masterpiece","8k","gorgeous","majestic"]);
+const BUDGET={seedance:4000,kling:2500,veo:3000,runway:1000,pixverse:2000,hailuo:2000,wan:2500,generic:2500};
+function parseBeats(){return $("beats").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+  const p=l.split("|").map(x=>x.trim());const m=(p[0]||"").match(/([\d.]+)\s*-\s*([\d.]+)/);
+  return {start:m?+m[1]:0,end:m?+m[2]:0,action:p[1]||"",contact:p[2]||"",reaction:p[3]||"",end_state:p[4]||""};
+}).sort((a,b)=>a.start-b.start);}
+function run(){
+  const dur=+$("duration").value||5, beats=parseBeats();
+  const locks=$("locks").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const neg=$("negative").value.split(",").map(x=>x.trim()).filter(Boolean);
+  let score=100;const F=[];
+  const add=(sev,msg,ded)=>{F.push([sev,msg,ded]);score-=ded;};
+  if(!$("subject").value.trim())add("error","Subject is empty — the model will invent it.",12);
+  if(!$("scene").value.trim())add("warn","Scene is empty.",8);
+  if(!$("camera").value.trim())add("warn","No camera direction.",8);
+  if(!beats.length)add("error","No timed action beats — this is how you get a moving GIF instead of a video.",30);
+  let cursor=0;
+  beats.forEach((b,i)=>{
+    if(b.end<=b.start)add("error",`Beat ${i+1} has end ≤ start.`,10);
+    if(b.start>cursor+0.05)add("warn",`Timeline gap ${cursor.toFixed(1)}s–${b.start.toFixed(1)}s: nothing is directed to happen.`,6);
+    if(b.start<cursor-0.05)add("warn",`Beat ${i+1} overlaps the previous beat.`,4);
+    cursor=Math.max(cursor,b.end);
+    const words=new Set(b.action.toLowerCase().replace(/[.,;:!?()[\]]/g,"").split(/\s+/));
+    if(![...words].some(w=>VERBS.has(w)))add("warn",`Beat ${i+1} has no concrete action verb.`,5);
+    const filler=[...words].filter(w=>FILLER.has(w));
+    if(filler.length)add("tip",`Beat ${i+1} spends words on static filler (${filler.join(", ")}) — trade them for verbs and contact points.`,2);
+    if(!b.contact)add("tip",`Beat ${i+1} names no contact point — impacts read as fake without one.`,3);
+    if(!b.end_state)add("tip",`Beat ${i+1} has no end state.`,3);
+  });
+  if(beats.length&&cursor<dur-0.05)add("warn",`Beats end at ${cursor.toFixed(1)}s but the clip is ${dur}s — the tail will drift or freeze.`,6);
+  if(cursor>dur+0.05)add("error",`Beats run to ${cursor.toFixed(1)}s, beyond the ${dur}s clip.`,10);
+  if(beats.length&&beats.length/dur<0.4)add("warn","Low action density — aim for a readable action every 1–2 seconds.",10);
+  if(locks.length<2)add("warn","Fewer than 2 consistency locks — identity/outfit/prop drift is likely.",8);
+  if(!neg.length)add("tip","No negative constraints.",3);
+  const lines=[`${$("subject").value.trim()}, in ${$("scene").value.trim()}. ${$("style").value.trim()}.`,
+    `Duration ${dur}s, aspect ratio ${$("aspect").value}.`,`Camera: ${$("camera").value.trim()}.`,
+    "Action timeline (every second must contain a readable action):",
+    ...beats.map(b=>`[${b.start.toFixed(1)}s-${b.end.toFixed(1)}s] ${b.action}${b.contact?` Contact point: ${b.contact}.`:""}${b.reaction?` Reaction: ${b.reaction}.`:""}${b.end_state?` Ends with: ${b.end_state}.`:""}`)];
+  if(locks.length)lines.push("Consistency locks (never drift): "+locks.join("; ")+".");
+  if(neg.length)lines.push("Avoid: "+neg.join(", ")+".");
+  const prompt=lines.join("\n");
+  const budget=BUDGET[$("model").value];
+  if(prompt.length>budget)add("warn",`Prompt is ${prompt.length} chars, over the ${budget}-char soft budget for this model (editable default). Trim style words before action words.`,6);
+  score=Math.max(0,Math.min(100,score));
+  const hasErr=F.some(f=>f[0]==="error");
+  $("score").textContent=score;
+  $("score").style.color=score>=90?"var(--good)":score>=70?"var(--accent)":"var(--bad)";
+  $("verdict").textContent=hasErr?"✗ DO NOT GENERATE — fix errors first":score>=90?"✓ READY — probe one generation":score>=80?"USABLE — minor fixes recommended":score>=70?"RISKY — expect re-rolls":"✗ DO NOT GENERATE — rework the shot";
+  $("findings").innerHTML=F.length?F.map(f=>`<li>${f[0]==="error"?"✗":f[0]==="warn"?"!":"·"} ${f[1]} (−${f[2]})</li>`).join(""):"<li>No findings. Probe one generation, then judge motion with your own eyes.</li>";
+  $("out").textContent=prompt;
+  return prompt;
+}
+$("run").onclick=run;
+$("bad").onclick=()=>{$("subject").value="a beautiful epic cinematic dragon";$("scene").value="";$("camera").value="";
+  $("beats").value="";$("locks").value="";$("negative").value="";run();};
+$("copy").onclick=async()=>{await navigator.clipboard.writeText(run());$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy prompt",1600);};
+$("download").onclick=()=>{const blob=new Blob(["# Shot brief\n\n```\n"+run()+"\n```\n"],{type:"text/markdown"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="shot-brief.md";a.click();};
+run();
+</script>
+</body>
+</html>

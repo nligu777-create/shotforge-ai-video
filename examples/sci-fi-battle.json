@@ -1,0 +1,54 @@
+{
+  "title": "Orbital fleet broadside",
+  "model": "seedance",
+  "duration": 5,
+  "aspect_ratio": "16:9",
+  "subject": "a massive grey battleship with layered armor plating and glowing engine blocks",
+  "scene": "low orbit above a blue planet, debris field in the foreground",
+  "style": "photorealistic 3D CGI space battle, hard sunlight, deep blacks",
+  "camera": "telephoto witness camera on a nearby hull, late-reacting pans",
+  "lighting": "single hard sun from frame-right, blue planet bounce from below",
+  "first_frame": "battleship broadside facing a distant enemy cruiser",
+  "last_frame": "enemy cruiser venting fire, battleship guns recoiling",
+  "consistency_locks": [
+    "same battleship silhouette and turret layout",
+    "armor stays grey, engines stay blue",
+    "planet remains below, never flips"
+  ],
+  "negative": [
+    "cartoon shading",
+    "extra ships appearing",
+    "text",
+    "watermark",
+    "hull morphing"
+  ],
+  "beats": [
+    {
+      "start": 0,
+      "end": 1.5,
+      "action": "the battleship advances and its turrets rotate to track the enemy cruiser",
+      "contact": "turret barrels lock onto the cruiser silhouette",
+      "reaction": "targeting lights blink along the hull",
+      "camera": "pan right, arriving late on the turrets",
+      "end_state": "all turrets aimed, ship still advancing"
+    },
+    {
+      "start": 1.5,
+      "end": 3.2,
+      "action": "the turrets fire a full broadside and recoil into the hull",
+      "contact": "muzzle flashes bloom at every barrel tip",
+      "reaction": "tracer shells streak across the gap",
+      "camera": "shake on the salvo, then whip-pan following tracers",
+      "end_state": "shells mid-flight, smoke venting from barrels"
+    },
+    {
+      "start": 3.2,
+      "end": 5,
+      "action": "shells strike the cruiser and its shield flares then shatters",
+      "contact": "impacts spark along the cruiser midsection",
+      "reaction": "the cruiser rolls away venting fire and debris",
+      "camera": "hold telephoto, debris drifts through foreground",
+      "end_state": "cruiser crippled and rolling, battleship holding course"
+    }
+  ]
+}

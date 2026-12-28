@@ -1,0 +1,53 @@
+{
+  "title": "Rainy street confession",
+  "model": "kling",
+  "duration": 6,
+  "aspect_ratio": "9:16",
+  "subject": "a woman in a beige trench coat holding a clear umbrella",
+  "scene": "a neon-lit rainy alley at night, wet stone pavement",
+  "style": "realistic short-drama cinematography, shallow depth of field",
+  "camera": "over-shoulder two-shot, slow dolly in",
+  "lighting": "pink and cyan neon reflections on wet stone",
+  "first_frame": "she stands still, umbrella low, looking down",
+  "last_frame": "she looks up into camera, rain on her lashes",
+  "consistency_locks": [
+    "same face and hairstyle throughout",
+    "beige trench coat, no outfit change",
+    "umbrella stays clear and open"
+  ],
+  "negative": [
+    "face morphing",
+    "extra people",
+    "subtitles",
+    "watermark"
+  ],
+  "beats": [
+    {
+      "start": 0,
+      "end": 2,
+      "action": "she walks two steps toward camera and stops under a neon sign",
+      "contact": "heels splash in a shallow puddle",
+      "reaction": "neon reflection breaks into ripples",
+      "camera": "dolly back to keep framing",
+      "end_state": "she stands still, umbrella dripping"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "action": "she lifts the umbrella and turns her face up into the rain",
+      "contact": "raindrops strike her cheeks and coat shoulders",
+      "reaction": "she closes her eyes, then smiles",
+      "camera": "slow push-in to close-up",
+      "end_state": "face up, eyes opening"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "action": "she lowers the umbrella and nods once at camera",
+      "contact": "umbrella edge brushes her shoulder",
+      "reaction": "water streams off the umbrella rim",
+      "camera": "hold close-up, slight handheld sway",
+      "end_state": "direct eye contact, gentle nod complete"
+    }
+  ]
+}

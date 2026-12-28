@@ -1,0 +1,13 @@
+{
+  "title": "Intentionally bad: static filler, no timeline",
+  "model": "generic",
+  "duration": 5,
+  "aspect_ratio": "9:16",
+  "subject": "a beautiful epic cinematic dragon",
+  "scene": "",
+  "style": "stunning masterpiece 8k ultra-detailed",
+  "camera": "",
+  "consistency_locks": [],
+  "negative": [],
+  "beats": []
+}

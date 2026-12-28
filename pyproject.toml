@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shotforge"
+version = "0.1.0"
+description = "AI video prompt compiler and preflight checker - catch GIF-like, drifting, low-action shots before you spend generation quota"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["ai-video", "text-to-video", "prompt-engineering", "seedance", "kling", "veo", "storyboard"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+]
+
+[project.scripts]
+shotforge = "shotforge.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
