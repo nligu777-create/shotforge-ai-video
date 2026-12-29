@@ -32,6 +32,21 @@ MODEL_PROFILES = {
                 "style": "subject, scene, timed action beats, camera, light, consistency locks"},
 }
 
+# Chinese platform names creators actually type -> canonical profile key
+MODEL_ALIASES = {
+    "即梦": "seedance", "jimeng": "seedance", "capcut": "seedance", "剪映": "seedance",
+    "可灵": "kling", "keling": "kling",
+    "海螺": "hailuo", "minimax": "hailuo",
+    "通义万相": "wan", "万相": "wan", "wanxiang": "wan",
+    "veo3": "veo", "runway-gen4": "runway", "gen4": "runway",
+}
+
+
+def resolve_model(name) -> str:
+    key = str(name or "generic").strip().lower()
+    return MODEL_ALIASES.get(key, key if key in MODEL_PROFILES else "generic")
+
+
 ACTION_VERBS = {
     "run", "runs", "jump", "jumps", "strike", "strikes", "hit", "hits", "grab", "grabs",
     "throw", "throws", "catch", "catches", "turn", "turns", "spin", "spins", "fall", "falls",
@@ -42,6 +57,8 @@ ACTION_VERBS = {
     "fly", "flies", "dive", "dives", "kick", "kicks", "punch", "punches", "block", "blocks",
     "charge", "charges", "retreat", "retreats", "advance", "advances", "dodge", "dodges",
     "land", "lands", "launch", "launches", "shatter", "shatters", "bend", "bends",
+    "pinch", "pinches", "hold", "holds", "sprint", "sprints", "leap", "leaps",
+    "rip", "rips", "flip", "flips", "stir", "stirs", "skid", "skids", "draw", "draws",
     "rock", "rocks", "settle", "settles", "expand", "expands", "rotate", "rotates",
     "recoil", "recoils", "track", "tracks", "lift", "lower", "lowers", "raise", "raises",
 }
@@ -88,9 +105,24 @@ def _beats(shot: dict) -> list:
     return sorted(shot.get("beats", []), key=lambda b: float(b.get("start", 0)))
 
 
-def compile_prompt(shot: dict) -> str:
-    """Compile a structured shot brief into a model-ready prompt."""
-    model = MODEL_PROFILES.get(str(shot.get("model", "generic")).lower(), MODEL_PROFILES["generic"])
+LABELS = {
+    "en": {"duration": "Duration {d}s, aspect ratio {a}.", "camera": "Camera: {v}.",
+           "timeline": "Action timeline (every second must contain a readable action):",
+           "contact": "Contact point", "reaction": "Reaction", "ends": "Ends with",
+           "locks": "Consistency locks (never drift): ", "lighting": "Lighting: {v}.",
+           "audio": "Audio: {v}.", "avoid": "Avoid: "},
+    "zh": {"duration": "时长 {d} 秒，画幅 {a}。", "camera": "镜头：{v}。",
+           "timeline": "动作时间轴（每一秒都要有可读动作）：",
+           "contact": "接触点", "reaction": "反应", "ends": "结束状态",
+           "locks": "一致性锁（禁止漂移）：", "lighting": "光线：{v}。",
+           "audio": "声音：{v}。", "avoid": "避免："},
+}
+
+
+def compile_prompt(shot: dict, lang: str = "en") -> str:
+    """Compile a structured shot brief into a model-ready prompt (en/zh labels)."""
+    L = LABELS.get(lang, LABELS["en"])
+    model = MODEL_PROFILES[resolve_model(shot.get("model", "generic"))]
     duration = shot.get("duration", 5)
     lines = []
     header = f"{shot.get('subject', '').strip()}"
@@ -99,31 +131,31 @@ def compile_prompt(shot: dict) -> str:
     if shot.get("style"):
         header += f". {shot['style'].strip()}"
     lines.append(header.strip(" .") + ".")
-    lines.append(f"Duration {duration}s, aspect ratio {shot.get('aspect_ratio', '9:16')}.")
+    lines.append(L["duration"].format(d=duration, a=shot.get("aspect_ratio", "9:16")))
     if shot.get("camera"):
-        lines.append(f"Camera: {shot['camera'].strip()}.")
-    lines.append("Action timeline (every second must contain a readable action):")
+        lines.append(L["camera"].format(v=shot["camera"].strip()))
+    lines.append(L["timeline"])
     for b in _beats(shot):
         seg = f"[{float(b['start']):.1f}s-{float(b['end']):.1f}s] {b.get('action', '').strip()}"
         if b.get("contact"):
-            seg += f" Contact point: {b['contact'].strip()}."
+            seg += f" {L['contact']}: {b['contact'].strip()}."
         if b.get("reaction"):
-            seg += f" Reaction: {b['reaction'].strip()}."
+            seg += f" {L['reaction']}: {b['reaction'].strip()}."
         if b.get("camera"):
-            seg += f" Camera: {b['camera'].strip()}."
+            seg += f" {L['camera'].format(v=b['camera'].strip())}"
         if b.get("end_state"):
-            seg += f" Ends with: {b['end_state'].strip()}."
+            seg += f" {L['ends']}: {b['end_state'].strip()}."
         lines.append(seg)
     locks = [x.strip() for x in shot.get("consistency_locks", []) if str(x).strip()]
     if locks:
-        lines.append("Consistency locks (never drift): " + "; ".join(locks) + ".")
+        lines.append(L["locks"] + "; ".join(locks) + ".")
     if shot.get("lighting"):
-        lines.append(f"Lighting: {shot['lighting'].strip()}.")
+        lines.append(L["lighting"].format(v=shot["lighting"].strip()))
     if shot.get("audio"):
-        lines.append(f"Audio: {shot['audio'].strip()}.")
+        lines.append(L["audio"].format(v=shot["audio"].strip()))
     negatives = [x.strip() for x in shot.get("negative", []) if str(x).strip()]
     if negatives:
-        lines.append("Avoid: " + ", ".join(negatives) + ".")
+        lines.append(L["avoid"] + ", ".join(negatives) + ".")
     lines.append(f"(Profile note for {model['label']}: {model['style']}.)")
     return "\n".join(lines)
 
@@ -204,20 +236,28 @@ def check_shot(shot: dict) -> Report:
             "fewer than 2 consistency locks - costume/face/prop drift is likely; lock identity, outfit, palette", 8)
     if not [x for x in shot.get("negative", []) if str(x).strip()]:
         add("tip", "no-negative", "no negative constraints (extra fingers, morphing, text, watermark...)", 3)
-    if not str(shot.get("first_frame", "")).strip() and not str(shot.get("last_frame", "")).strip():
+    first = str(shot.get("first_frame", "")).strip()
+    last = str(shot.get("last_frame", "")).strip()
+    if not first and not last:
         add("tip", "no-frame-anchors",
             "no first/last frame anchor described - text-only generation drifts most", 4)
+    elif not first or not last:
+        add("tip", "one-frame-anchor",
+            "only one frame anchor described - first+last together lock the motion arc", 2)
+    elif first.lower() == last.lower():
+        add("warn", "identical-anchors",
+            "first and last frame anchors are identical - the model has nowhere to move to", 6)
 
     prompt = compile_prompt(shot)
-    profile = MODEL_PROFILES.get(str(shot.get("model", "generic")).lower(), MODEL_PROFILES["generic"])
+    profile = MODEL_PROFILES[resolve_model(shot.get("model", "generic"))]
     budget = profile["soft_char_budget"]
     if len(prompt) > budget:
         add("warn", "over-budget",
             f"compiled prompt is {len(prompt)} chars, over the {budget}-char soft budget for "
             f"{profile['label']} (editable default, verify platform limit) - trim style words before action words", 6)
     action_chars = sum(len(str(b.get(k, ""))) for b in beats for k in ("action", "contact", "reaction"))
-    if beats and len(prompt) and action_chars / len(prompt) < 0.25:
+    if beats and len(prompt) and action_chars / len(prompt) < 0.20:
         add("warn", "action-share-low",
-            "motion text (action+contact+reaction) is under 25% of the prompt - static description is crowding out motion", 6)
+            "motion text (action+contact+reaction) is under 20% of the prompt - static description is crowding out motion", 6)
 
     return Report(score=max(0, min(100, score)), findings=findings)

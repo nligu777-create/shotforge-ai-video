@@ -77,7 +77,9 @@ Score: 39/100  -  DO NOT GENERATE - fix errors first
 }
 ```
 
-More ready-to-run briefs: [product ad](examples/product-ad.json) · [short drama](examples/short-drama.json) · [sci-fi battle](examples/sci-fi-battle.json) · [intentionally bad](examples/bad-example.json)
+More ready-to-run briefs: [product ad](examples/product-ad.json) · [short drama](examples/short-drama.json) · [sci-fi battle](examples/sci-fi-battle.json) · [UGC unboxing](examples/ugc-unboxing.json) · [anime action](examples/anime-action.json) · [food ad](examples/food-ad.json) · [intentionally bad](examples/bad-example.json)
+
+Chinese platform names work as model values — `"model": "可灵"`, `"即梦"`, `"海螺"`, `"通义万相"` — and `compile --lang zh` emits Chinese-labelled prompts for domestic platforms.
 
 ## What the checker scores
 
@@ -100,7 +102,7 @@ Verdicts: **90+ READY** (probe one generation) · **80–89 USABLE** · **70–7
 ## Roadmap
 
 - [ ] v0.2 — first/last-frame image checklist + anchor-pose vs action-trajectory check
-- [ ] v0.3 — bilingual (EN/中文) prompt output and Chinese model profiles （可灵 / 即梦 / 海螺 / 通义万相）
+- [x] v0.2 — bilingual (EN/中文） prompt output, Chinese model aliases （可灵 / 即梦 / 海螺 / 通义万相）, 3 new presets (UGC / anime / food), first/last-frame anchor checks
 - [ ] v0.4 — shot-list mode: multi-shot scenes with continuity locks across cuts
 - [ ] v0.5 — failure post-mortem template: log re-rolls, learn which check predicted them
 - [ ] Community preset library (product, drama, UGC, anime, sports…)

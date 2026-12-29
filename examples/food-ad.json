@@ -1,0 +1,54 @@
+{
+  "title": "Ramen steam hero shot",
+  "model": "hailuo",
+  "duration": 5,
+  "aspect_ratio": "9:16",
+  "subject": "a steaming bowl of tonkotsu ramen with a halved soft egg",
+  "scene": "a dark wooden counter in a tiny late-night ramen shop",
+  "style": "photorealistic food commercial, macro detail, rich broth gloss",
+  "camera": "slow orbit at bowl height, rack focus to the egg",
+  "lighting": "warm paper-lantern light from above, dark background",
+  "first_frame": "bowl still, thin steam curling straight up",
+  "last_frame": "chopsticks lifting noodles high, broth dripping, egg yolk glossy",
+  "consistency_locks": [
+    "same bowl and topping arrangement throughout",
+    "broth stays creamy white",
+    "no extra bowls or hands appear"
+  ],
+  "negative": [
+    "plastic-looking food",
+    "extra chopsticks",
+    "text",
+    "watermark",
+    "morphing egg"
+  ],
+  "beats": [
+    {
+      "start": 0,
+      "end": 1.8,
+      "action": "chopsticks dive in and stir the noodles in a slow circle",
+      "contact": "chopstick tips part the noodle surface",
+      "reaction": "steam thickens and rolls over the rim",
+      "camera": "orbit left, macro close",
+      "end_state": "noodles loosened, broth swirling"
+    },
+    {
+      "start": 1.8,
+      "end": 3.6,
+      "action": "chopsticks lift a tall bundle of noodles above the bowl",
+      "contact": "noodles stretch and separate strand by strand",
+      "reaction": "broth droplets fall back in thin threads",
+      "camera": "tilt up following the lift",
+      "end_state": "noodle bundle suspended, steaming hard"
+    },
+    {
+      "start": 3.6,
+      "end": 5,
+      "action": "the noodles drop back and splash gently as the egg half tilts",
+      "contact": "noodle bundle lands in the broth",
+      "reaction": "a small broth wave laps the bowl wall",
+      "camera": "rack focus to the glossy egg yolk, hold",
+      "end_state": "bowl settled, steam curling, yolk shining"
+    }
+  ]
+}

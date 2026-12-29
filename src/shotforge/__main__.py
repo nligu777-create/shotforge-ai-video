@@ -16,6 +16,8 @@ def main(argv=None) -> int:
         sp = sub.add_parser(name)
         sp.add_argument("shot", help="path to a shot brief JSON file")
         sp.add_argument("--json", action="store_true", help="machine-readable output")
+        sp.add_argument("--lang", choices=["en", "zh"], default="en",
+                        help="compiled prompt label language (compile only)")
         sp.add_argument("--min-score", type=int, default=80,
                         help="check exits non-zero below this score (default 80)")
     sub.add_parser("models", help="list built-in model profiles")
@@ -29,7 +31,7 @@ def main(argv=None) -> int:
 
     shot = load_shot(args.shot)
     if args.cmd == "compile":
-        prompt = compile_prompt(shot)
+        prompt = compile_prompt(shot, lang=args.lang)
         print(json.dumps({"prompt": prompt, "chars": len(prompt)}, ensure_ascii=False, indent=2)
               if args.json else prompt)
         return 0

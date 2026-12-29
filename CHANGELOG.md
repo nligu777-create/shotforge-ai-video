@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-12-29
+- Chinese model aliases: 可灵/即梦/剪映/海螺/通义万相 (and pinyin) resolve to
+  Kling/Seedance/Hailuo/Wan profiles.
+- `compile --lang zh` bilingual prompt labels for domestic platforms.
+- First/last-frame anchor checks: missing, single, and identical anchors.
+- Three new preset briefs scoring 100: UGC unboxing, anime action, food ad.
+- Wider action-verb vocabulary; motion-share threshold tuned to 20%.
+- 10 unit tests.
+
 ## 0.1.0 — 2026-12-28
 - First public release.
 - Shot brief JSON format: subject/scene/style/camera, first/last frame,

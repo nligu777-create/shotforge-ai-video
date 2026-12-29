@@ -54,3 +54,28 @@ class TestChecker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestV02(unittest.TestCase):
+    def test_new_presets_pass(self):
+        for name in ("ugc-unboxing.json", "anime-action.json", "food-ad.json"):
+            report = check_shot(load_shot(EXAMPLES / name))
+            self.assertGreaterEqual(report.score, 90, f"{name}: {report.to_dict()}")
+
+    def test_chinese_model_aliases(self):
+        from shotforge import resolve_model
+        self.assertEqual(resolve_model("可灵"), "kling")
+        self.assertEqual(resolve_model("即梦"), "seedance")
+        self.assertEqual(resolve_model("通义万相"), "wan")
+        self.assertEqual(resolve_model("unknown-model"), "generic")
+
+    def test_zh_compile_labels(self):
+        prompt = compile_prompt(load_shot(EXAMPLES / "ugc-unboxing.json"), lang="zh")
+        self.assertIn("动作时间轴", prompt)
+        self.assertIn("一致性锁", prompt)
+
+    def test_identical_anchors_flagged(self):
+        shot = json.loads((EXAMPLES / "product-ad.json").read_text(encoding="utf-8"))
+        shot["last_frame"] = shot["first_frame"]
+        codes = [f.code for f in check_shot(shot).findings]
+        self.assertIn("identical-anchors", codes)

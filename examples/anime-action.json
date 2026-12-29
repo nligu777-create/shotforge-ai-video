@@ -1,0 +1,54 @@
+{
+  "title": "Anime rooftop dash",
+  "model": "即梦",
+  "duration": 5,
+  "aspect_ratio": "16:9",
+  "subject": "a silver-haired anime swordswoman in a torn red scarf",
+  "scene": "rain-slick neon rooftops at dusk, antenna towers and steam vents",
+  "style": "high-end 2D anime film, bold ink lines, limited palette of teal, red, gold",
+  "camera": "low tracking shot racing beside her, speed lines on turns",
+  "lighting": "teal dusk sky, warm neon rim from below",
+  "first_frame": "she crouches on a rooftop edge, scarf whipping in wind",
+  "last_frame": "she lands in a three-point stance, katana drawn, rain bursting off the blade",
+  "consistency_locks": [
+    "same face, silver hair and red scarf in every frame",
+    "katana stays in her right hand",
+    "palette locked to teal, red, gold"
+  ],
+  "negative": [
+    "3D render look",
+    "extra limbs",
+    "face morphing",
+    "text",
+    "watermark"
+  ],
+  "beats": [
+    {
+      "start": 0,
+      "end": 1.6,
+      "action": "she sprints across the rooftop and leaps over an antenna gap",
+      "contact": "boot strikes the ledge and launches her",
+      "reaction": "rain spray bursts from the ledge",
+      "camera": "tracking right at her speed",
+      "end_state": "airborne over the gap, scarf streaming"
+    },
+    {
+      "start": 1.6,
+      "end": 3.4,
+      "action": "she spins mid-air and kicks off a steam vent tower",
+      "contact": "boot plants on the tower wall",
+      "reaction": "steam explodes sideways around her",
+      "camera": "whip-pan following the spin",
+      "end_state": "redirected toward the next roof, katana half-drawn"
+    },
+    {
+      "start": 3.4,
+      "end": 5,
+      "action": "she lands sliding and draws the katana in one arc",
+      "contact": "knees and palm skid across wet concrete",
+      "reaction": "a sheet of rainwater fans out from the slide",
+      "camera": "brake to a low hero angle, hold",
+      "end_state": "three-point stance, blade fully drawn and dripping"
+    }
+  ]
+}

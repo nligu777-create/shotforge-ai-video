@@ -1,0 +1,54 @@
+{
+  "title": "UGC unboxing hook",
+  "model": "可灵",
+  "duration": 5,
+  "aspect_ratio": "9:16",
+  "subject": "a young creator's hands holding a matte black earbud case",
+  "scene": "a sunlit desk by a window, laptop and coffee blurred behind",
+  "style": "authentic phone UGC, natural skin tones, slight handheld shake",
+  "camera": "POV close-up from the creator's eyes, quick push-in on the reveal",
+  "lighting": "soft window daylight from frame-left",
+  "first_frame": "sealed black box centered on the desk, hands entering frame",
+  "last_frame": "open case held to camera, earbuds glowing with a status light",
+  "consistency_locks": [
+    "same hands and nail polish throughout",
+    "case stays matte black, logo unwarped",
+    "desk props never move"
+  ],
+  "negative": [
+    "extra fingers",
+    "warped logo",
+    "subtitles",
+    "watermark",
+    "morphing case"
+  ],
+  "beats": [
+    {
+      "start": 0,
+      "end": 1.5,
+      "action": "hands grab the box and rip the seal strip off in one pull",
+      "contact": "fingertips tear the paper seal",
+      "reaction": "the lid pops loose with a snap",
+      "camera": "handheld push-in",
+      "end_state": "box open, inner case revealed"
+    },
+    {
+      "start": 1.5,
+      "end": 3.2,
+      "action": "one hand lifts the case and flips its lid open toward camera",
+      "contact": "thumb presses the case hinge",
+      "reaction": "earbuds catch the window light",
+      "camera": "tilt up following the case",
+      "end_state": "case open facing camera"
+    },
+    {
+      "start": 3.2,
+      "end": 5,
+      "action": "fingers pinch one earbud out and hold it beside the case",
+      "contact": "earbud leaves its magnetic dock",
+      "reaction": "status light blinks green",
+      "camera": "hold close-up, tiny sway",
+      "end_state": "earbud and open case both sharp in frame"
+    }
+  ]
+}
