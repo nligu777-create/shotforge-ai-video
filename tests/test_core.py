@@ -79,3 +79,11 @@ class TestV02(unittest.TestCase):
         shot["last_frame"] = shot["first_frame"]
         codes = [f.code for f in check_shot(shot).findings]
         self.assertIn("identical-anchors", codes)
+
+
+class TestCrowdedBeat(unittest.TestCase):
+    def test_crowded_beat_flagged(self):
+        shot = json.loads((EXAMPLES / "product-ad.json").read_text(encoding="utf-8"))
+        shot["beats"][0]["action"] = "she grabs, throws, kicks, spins and leaps over the table"
+        codes = [f.code for f in check_shot(shot).findings]
+        self.assertIn("crowded-beat", codes)

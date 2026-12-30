@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-30
+- Crowded-beat check: a beat packing 4+ actions is flagged — busy scenes are
+  where action density falls apart (thanks @0xaigod on X for the stress case).
+
 ## 0.2.0 — 2026-12-29
 - Chinese model aliases: 可灵/即梦/剪映/海螺/通义万相 (and pinyin) resolve to
   Kling/Seedance/Hailuo/Wan profiles.

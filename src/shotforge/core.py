@@ -219,6 +219,11 @@ def check_shot(shot: dict) -> Report:
             if not (words & ACTION_VERBS):
                 add("warn", "no-action-verb",
                     f"beat {i} has no concrete action verb: \"{action[:60]}\"", 5)
+            verb_count = len(words & ACTION_VERBS)
+            if verb_count >= 4:
+                add("warn", "crowded-beat",
+                    f"beat {i} packs {verb_count} actions into one beat - busy scenes "
+                    "fall apart here; split it so each beat carries one readable action", 4)
             filler = words & STATIC_FILLER
             if filler:
                 add("tip", "static-filler",
