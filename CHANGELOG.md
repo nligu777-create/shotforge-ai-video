@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-30
+- Knowledge base (docs/knowledge-base.md, EN/中文）: texture seven layers,
+  storyboard causality, motion density & contact, consistency anchors,
+  probe-first workflow, failure lessons — distilled from real generations.
+- New checks from the knowledge base: empty-adjectives, no-scale-anchor.
+
 ## 0.2.2 — 2026-12-30
 - Camera movement counted separately from subject action in the crowded-beat
   check: a fast pan/track across a crowd is one camera move, not subject

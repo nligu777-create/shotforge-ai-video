@@ -294,6 +294,23 @@ def check_shot(shot: dict) -> Report:
                 add("tip", "no-end-state",
                     f"beat {i} has no end state - the next beat starts from nowhere", 3)
 
+    # Knowledge-base rules: empty adjectives and missing scale anchors
+    style_words = {w.strip(".,;:!?()[]").lower()
+                   for w in (str(shot.get("style", "")) + " " + str(shot.get("subject", ""))).split()}
+    empty_adj = style_words & {"cinematic", "epic", "masterpiece", "8k", "ultra-detailed"}
+    if len(empty_adj) >= 2:
+        add("tip", "empty-adjectives",
+            f"style leans on empty adjectives {sorted(empty_adj)} - trade them for physical "
+            "detail: material history, named light sources, frozen palette (knowledge-base §1)", 2)
+    scene_text = (str(shot.get("scene", "")) + " " + str(shot.get("subject", ""))).lower()
+    giant_words = {"giant", "colossal", "towering", "massive", "kaiju", "mech", "titan"}
+    anchor_words = {"meter", "metre", "feet", "story", "stories", "human", "people",
+                    "building", "tower", "car", "tree", "doorway", "railing"}
+    if (set(scene_text.split()) & giant_words) and not (set(scene_text.replace("-", " ").split()) & anchor_words):
+        add("tip", "no-scale-anchor",
+            "giant subject with no scale anchor - add a number and known-size references "
+            "(people, buildings, railings) or it reads as an action figure (knowledge-base §1)", 3)
+
     locks = [x for x in shot.get("consistency_locks", []) if str(x).strip()]
     if len(locks) < 2:
         add("warn", "weak-locks",

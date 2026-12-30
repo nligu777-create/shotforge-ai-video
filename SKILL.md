@@ -39,3 +39,5 @@ or when a generated clip came back as micro-drift / morphing / fake impacts.
 - Model prompt budgets are editable defaults, not official limits; verify
   limits on the platform before a large batch.
 - Generation quota is spent only after the preflight gate passes.
+
+Before writing beats, read docs/knowledge-base.md: texture seven layers, causality rounds, contact points, scale anchors, probe-first routing.

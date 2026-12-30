@@ -108,3 +108,18 @@ class TestCrowdedBeat(unittest.TestCase):
         codes = self.shot_with("she runs forward", camera="pan left and zoom in fast")
         self.assertIn("compound-camera-move", codes)
         self.assertNotIn("crowded-beat", codes)
+
+
+class TestKnowledgeChecks(unittest.TestCase):
+    def test_empty_adjectives_flagged(self):
+        shot = json.loads((EXAMPLES / "product-ad.json").read_text(encoding="utf-8"))
+        shot["style"] = "cinematic epic masterpiece 8k"
+        codes = [f.code for f in check_shot(shot).findings]
+        self.assertIn("empty-adjectives", codes)
+
+    def test_no_scale_anchor_flagged(self):
+        shot = json.loads((EXAMPLES / "sci-fi-battle.json").read_text(encoding="utf-8"))
+        shot["subject"] = "a giant mech"
+        shot["scene"] = "a ruined plain under storm light"
+        codes = [f.code for f in check_shot(shot).findings]
+        self.assertIn("no-scale-anchor", codes)

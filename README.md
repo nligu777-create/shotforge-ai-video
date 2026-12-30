@@ -99,6 +99,13 @@ Verdicts: **90+ READY** (probe one generation) · **80–89 USABLE** · **70–7
 
 > Model prompt budgets in ShotForge are **editable defaults, not official platform limits**. Platforms change limits without notice — verify on the platform you use, and PRs with sourced updates are welcome.
 
+## Knowledge base 知识库
+
+[docs/knowledge-base.md](docs/knowledge-base.md) — texture seven layers,
+storyboard causality, contact physics, consistency anchors, probe-first
+workflow and failure lessons, distilled from real generations (EN/中文）.
+The checker rules come from this document.
+
 ## Roadmap
 
 - [ ] v0.2 — first/last-frame image checklist + anchor-pose vs action-trajectory check
