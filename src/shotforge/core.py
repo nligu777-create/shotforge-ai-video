@@ -66,6 +66,58 @@ ACTION_VERBS = {
 STATIC_FILLER = {"beautiful", "stunning", "epic", "cinematic", "amazing", "breathtaking",
                  "masterpiece", "8k", "ultra-detailed", "gorgeous", "majestic"}
 
+# Camera movement is counted separately from subject action (v0.2.2, thanks
+# @0xaigod on X): a fast pan across a crowd is one camera move, not a crowded
+# beat. Camera-only verbs never count as subject actions; ambiguous verbs
+# (track/rotate/push/pull/slide) count as camera only in camera context -
+# "camera tracks her" is camera, "she rotates" is subject action.
+CAMERA_ONLY_VERBS = {
+    "pan": "pan", "pans": "pan", "panning": "pan",
+    "tilt": "tilt", "tilts": "tilt", "tilting": "tilt",
+    "dolly": "dolly", "dollies": "dolly",
+    "zoom": "zoom", "zooms": "zoom", "zooming": "zoom",
+    "orbit": "orbit", "orbits": "orbit", "orbiting": "orbit",
+    "crane": "crane", "cranes": "crane",
+    "tracking": "track",
+}
+CAMERA_AMBIGUOUS_VERBS = {
+    "track": "track", "tracks": "track",
+    "rotate": "rotate", "rotates": "rotate", "rotating": "rotate",
+    "push": "push", "pushes": "push", "pushing": "push",
+    "pull": "pull", "pulls": "pull", "pulling": "pull",
+    "slide": "slide", "slides": "slide", "sliding": "slide",
+}
+CAMERA_SUBJECTS = {"camera", "lens", "shot"}
+
+
+def _tokens(text: str) -> list:
+    return [w.strip(".,;:!?()[]") for w in str(text).lower().replace("-", " ").split()
+            if w.strip(".,;:!?()[]")]
+
+
+def _split_verbs(action: str, camera_field: str = ""):
+    """Return (subject action verbs, camera moves) for one beat.
+
+    The dedicated camera field never counts toward subject crowding; its
+    moves are returned separately so compound camera moves can be flagged.
+    """
+    tokens = _tokens(action)
+    subject, camera_moves = set(), set()
+    for i, tok in enumerate(tokens):
+        if tok in CAMERA_ONLY_VERBS:
+            camera_moves.add(CAMERA_ONLY_VERBS[tok])
+        elif tok in CAMERA_AMBIGUOUS_VERBS and any(
+                t in CAMERA_SUBJECTS for t in tokens[max(0, i - 3):i]):
+            camera_moves.add(CAMERA_AMBIGUOUS_VERBS[tok])
+        elif tok in ACTION_VERBS:
+            subject.add(tok)
+    for tok in _tokens(camera_field):
+        if tok in CAMERA_ONLY_VERBS:
+            camera_moves.add(CAMERA_ONLY_VERBS[tok])
+        elif tok in CAMERA_AMBIGUOUS_VERBS:
+            camera_moves.add(CAMERA_AMBIGUOUS_VERBS[tok])
+    return subject, camera_moves
+
 
 @dataclass
 class Finding:
@@ -216,14 +268,21 @@ def check_shot(shot: dict) -> Report:
             if not action:
                 add("error", "empty-action", f"beat {i} has no action", 8)
                 continue
-            if not (words & ACTION_VERBS):
+            subject_verbs, camera_moves = _split_verbs(action, b.get("camera", ""))
+            if not subject_verbs:
                 add("warn", "no-action-verb",
-                    f"beat {i} has no concrete action verb: \"{action[:60]}\"", 5)
-            verb_count = len(words & ACTION_VERBS)
-            if verb_count >= 4:
+                    f"beat {i} has no concrete subject action verb: \"{action[:60]}\" "
+                    "(camera movement alone does not count)", 5)
+            if len(subject_verbs) >= 4:
                 add("warn", "crowded-beat",
-                    f"beat {i} packs {verb_count} actions into one beat - busy scenes "
-                    "fall apart here; split it so each beat carries one readable action", 4)
+                    f"beat {i} packs {len(subject_verbs)} subject actions into one beat "
+                    "(camera movement counted separately) - busy scenes fall apart here; "
+                    "split it so each beat carries one readable action", 4)
+            if len(camera_moves) >= 2:
+                add("tip", "compound-camera-move",
+                    f"beat {i} stacks {len(camera_moves)} camera moves "
+                    f"({', '.join(sorted(camera_moves))}) in one beat - one move per beat "
+                    "reads cleaner; split or drop one", 2)
             filler = words & STATIC_FILLER
             if filler:
                 add("tip", "static-filler",

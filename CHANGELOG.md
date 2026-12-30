@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.2 — 2026-12-30
+- Camera movement counted separately from subject action in the crowded-beat
+  check: a fast pan/track across a crowd is one camera move, not subject
+  crowding (the dedicated camera field never counted; camera verbs written
+  into the action text, e.g. "camera tracks her", no longer false-positive).
+  Ambiguous verbs still count as subject action without camera context
+  ("she rotates"). Two or more camera moves stacked in one beat now get their
+  own `compound-camera-move` tip. Browser demo brought to parity — it was
+  missing the crowded-beat check entirely. 14 unit tests.
+  (Thanks @0xaigod on X for the false-positive question.)
+
 ## 0.2.1 — 2026-12-30
 - Crowded-beat check: a beat packing 4+ actions is flagged — busy scenes are
   where action density falls apart (thanks @0xaigod on X for the stress case).

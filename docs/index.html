@@ -104,8 +104,21 @@ function run(){
     if(b.start>cursor+0.05)add("warn",`Timeline gap ${cursor.toFixed(1)}s–${b.start.toFixed(1)}s: nothing is directed to happen.`,6);
     if(b.start<cursor-0.05)add("warn",`Beat ${i+1} overlaps the previous beat.`,4);
     cursor=Math.max(cursor,b.end);
-    const words=new Set(b.action.toLowerCase().replace(/[.,;:!?()[\]]/g,"").split(/\s+/));
-    if(![...words].some(w=>VERBS.has(w)))add("warn",`Beat ${i+1} has no concrete action verb.`,5);
+    const tokens=b.action.toLowerCase().replace(/-/g," ").replace(/[.,;:!?()[\]]/g,"").split(/\s+/).filter(Boolean);
+    const words=new Set(tokens);
+    // Camera movement counts separately from subject action (v0.2.2):
+    // a fast pan across a crowd is one camera move, not a crowded beat.
+    const CAM_ONLY={pan:"pan",pans:"pan",panning:"pan",tilt:"tilt",tilts:"tilt",tilting:"tilt",dolly:"dolly",dollies:"dolly",zoom:"zoom",zooms:"zoom",zooming:"zoom",orbit:"orbit",orbits:"orbit",orbiting:"orbit",crane:"crane",cranes:"crane",tracking:"track"};
+    const CAM_AMBIG={track:"track",tracks:"track",rotate:"rotate",rotates:"rotate",rotating:"rotate",push:"push",pushes:"push",pushing:"push",pull:"pull",pulls:"pull",pulling:"pull",slide:"slide",slides:"slide",sliding:"slide"};
+    const subjectVerbs=new Set(),cameraMoves=new Set();
+    tokens.forEach((tok,j)=>{
+      if(CAM_ONLY[tok])cameraMoves.add(CAM_ONLY[tok]);
+      else if(CAM_AMBIG[tok]&&tokens.slice(Math.max(0,j-3),j).some(t=>["camera","lens","shot"].includes(t)))cameraMoves.add(CAM_AMBIG[tok]);
+      else if(VERBS.has(tok))subjectVerbs.add(tok);
+    });
+    if(!subjectVerbs.size)add("warn",`Beat ${i+1} has no concrete subject action verb (camera movement alone does not count).`,5);
+    if(subjectVerbs.size>=4)add("warn",`Beat ${i+1} packs ${subjectVerbs.size} subject actions into one beat (camera counted separately) — split it so each beat carries one readable action.`,4);
+    if(cameraMoves.size>=2)add("tip",`Beat ${i+1} stacks ${cameraMoves.size} camera moves (${[...cameraMoves].sort().join(", ")}) — one move per beat reads cleaner.`,2);
     const filler=[...words].filter(w=>FILLER.has(w));
     if(filler.length)add("tip",`Beat ${i+1} spends words on static filler (${filler.join(", ")}) — trade them for verbs and contact points.`,2);
     if(!b.contact)add("tip",`Beat ${i+1} names no contact point — impacts read as fake without one.`,3);

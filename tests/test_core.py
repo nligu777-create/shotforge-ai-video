@@ -82,8 +82,29 @@ class TestV02(unittest.TestCase):
 
 
 class TestCrowdedBeat(unittest.TestCase):
-    def test_crowded_beat_flagged(self):
+    def shot_with(self, action, camera=""):
         shot = json.loads((EXAMPLES / "product-ad.json").read_text(encoding="utf-8"))
-        shot["beats"][0]["action"] = "she grabs, throws, kicks, spins and leaps over the table"
-        codes = [f.code for f in check_shot(shot).findings]
+        shot["beats"][0]["action"] = action
+        shot["beats"][0]["camera"] = camera
+        return [f.code for f in check_shot(shot).findings]
+
+    def test_crowded_beat_flagged(self):
+        codes = self.shot_with("she grabs, throws, kicks, spins and leaps over the table")
         self.assertIn("crowded-beat", codes)
+
+    def test_camera_move_not_counted_as_subject_action(self):
+        # @0xaigod's false-positive case: a pan/track across a crowd is one
+        # camera move; only the 3 subject verbs count, so no crowded flag.
+        codes = self.shot_with("camera tracks her as she runs, jumps and spins")
+        self.assertNotIn("crowded-beat", codes)
+        codes = self.shot_with("camera pans across the crowd as dancers wave, spin and leap")
+        self.assertNotIn("crowded-beat", codes)
+
+    def test_subject_rotate_still_counts(self):
+        codes = self.shot_with("she rotates, grabs, throws and kicks the crate")
+        self.assertIn("crowded-beat", codes)
+
+    def test_compound_camera_move_flagged_separately(self):
+        codes = self.shot_with("she runs forward", camera="pan left and zoom in fast")
+        self.assertIn("compound-camera-move", codes)
+        self.assertNotIn("crowded-beat", codes)
