@@ -5,7 +5,8 @@ import argparse
 import json
 import sys
 
-from .core import MODEL_PROFILES, check_shot, compile_prompt, load_shot
+from .core import (MODEL_PROFILES, check_scene, check_shot, compile_prompt,
+                   compile_scene, is_scene, load_shot)
 
 
 def main(argv=None) -> int:
@@ -31,12 +32,12 @@ def main(argv=None) -> int:
 
     shot = load_shot(args.shot)
     if args.cmd == "compile":
-        prompt = compile_prompt(shot, lang=args.lang)
+        prompt = compile_scene(shot, lang=args.lang) if is_scene(shot) else compile_prompt(shot, lang=args.lang)
         print(json.dumps({"prompt": prompt, "chars": len(prompt)}, ensure_ascii=False, indent=2)
               if args.json else prompt)
         return 0
 
-    report = check_shot(shot)
+    report = check_scene(shot) if is_scene(shot) else check_shot(shot)
     if args.json:
         print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
     else:

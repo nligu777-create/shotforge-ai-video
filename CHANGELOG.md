@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2027-01-01
+- Scene mode: multi-shot JSON (`shots: [...]`) with continuity checks across
+  cuts — scene locks surviving every shot, lock-drift detection, geography /
+  axis, subject-change, cut continuity, total vs target duration.
+  `check` and `compile` auto-detect scene files. Example:
+  examples/scene-product-ad.json.
+
 ## 0.3.0 — 2026-12-30
 - Knowledge base (docs/knowledge-base.md, EN/中文）: texture seven layers,
   storyboard causality, motion density & contact, consistency anchors,

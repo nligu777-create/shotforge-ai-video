@@ -342,3 +342,90 @@ def check_shot(shot: dict) -> Report:
             "motion text (action+contact+reaction) is under 20% of the prompt - static description is crowding out motion", 6)
 
     return Report(score=max(0, min(100, score)), findings=findings)
+
+
+# --- Scene mode (v0.4): multi-shot continuity across cuts -------------------
+
+def is_scene(data: dict) -> bool:
+    return isinstance(data.get("shots"), list) and bool(data["shots"])
+
+
+def check_scene(scene: dict) -> Report:
+    """Check a multi-shot scene: every shot plus continuity across cuts.
+
+    Continuity rules come from the knowledge base (storyboard causality):
+    identity locks must survive every cut, destruction/state persists,
+    geography is established once and the axis never teleports.
+    """
+    shots = scene.get("shots", [])
+    findings: list = []
+    score = 100
+
+    def add(sev, code, msg, ded):
+        nonlocal score
+        findings.append(Finding(sev, code, msg, ded))
+        score -= ded
+
+    if not shots:
+        add("error", "no-shots", "scene has no shots", 40)
+        return Report(max(score, 0), findings)
+
+    shared_locks = [str(x).strip().lower() for x in scene.get("consistency_locks", []) if str(x).strip()]
+    if len(shared_locks) < 2:
+        add("warn", "weak-scene-locks",
+            "scene-level consistency_locks missing or thin - identity will drift across cuts; "
+            "lock character, outfit and palette once at scene level", 8)
+    if not str(scene.get("geography", "")).strip():
+        add("tip", "no-geography",
+            "no scene geography - establish positions, distance and obstacles before the action, "
+            "or cuts will teleport subjects across the axis", 3)
+
+    subjects = []
+    total = 0.0
+    for i, shot in enumerate(shots, 1):
+        merged = dict(shot)
+        merged.setdefault("consistency_locks", scene.get("consistency_locks", []))
+        merged.setdefault("model", scene.get("model", "generic"))
+        rep = check_shot(merged)
+        total += float(shot.get("duration", 0) or 0)
+        subjects.append(str(shot.get("subject", "")).strip().lower())
+        for f in rep.findings:
+            add(f.severity, f"shot{i}-{f.code}", f"shot {i}: {f.message}", f.deduction)
+        # a shot that redefines locks must keep the shared ones
+        own = [str(x).strip().lower() for x in shot.get("consistency_locks", []) if str(x).strip()]
+        if own and shared_locks and not set(shared_locks) <= set(own):
+            add("warn", f"shot{i}-lock-drift",
+                f"shot {i} redefines consistency locks and drops scene locks - "
+                "the character will change across this cut", 6)
+        if i > 1 and not str(shots[i - 2].get("beats", [{}])[-1].get("end_state", "")).strip() \
+                if shots[i - 2].get("beats") else False:
+            add("tip", f"shot{i}-cut-continuity",
+                f"shot {i-1} has no end state - shot {i} starts from nowhere; "
+                "state persists across cuts (damage, dust, position)", 3)
+
+    if len(set(s for s in subjects if s)) > 1 and not scene.get("allow_subject_change"):
+        add("tip", "subject-change",
+            "subject text changes between shots - if it is the same character, keep the "
+            "wording identical and let locks carry identity; set allow_subject_change to silence", 3)
+    target = scene.get("target_duration")
+    if target and abs(total - float(target)) > 0.5:
+        add("warn", "scene-duration",
+            f"shots total {total:.1f}s but target_duration is {target}s", 5)
+    return Report(max(score, 0), findings)
+
+
+def compile_scene(scene: dict, lang: str = "en") -> str:
+    """Compile every shot in a scene, scene locks injected into each."""
+    parts = []
+    title = scene.get("title", "Untitled scene")
+    total = sum(float(s.get("duration", 0) or 0) for s in scene.get("shots", []))
+    parts.append(f"# {title} — {len(scene.get('shots', []))} shots, {total:.0f}s total")
+    if scene.get("geography"):
+        parts.append(f"Geography (never teleport across the axis): {scene['geography']}")
+    for i, shot in enumerate(scene.get("shots", []), 1):
+        merged = dict(shot)
+        merged.setdefault("consistency_locks", scene.get("consistency_locks", []))
+        merged.setdefault("model", scene.get("model", "generic"))
+        parts.append(f"\n## Shot {i} ({shot.get('duration', '?')}s)")
+        parts.append(compile_prompt(merged, lang=lang))
+    return "\n".join(parts)

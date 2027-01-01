@@ -123,3 +123,24 @@ class TestKnowledgeChecks(unittest.TestCase):
         shot["scene"] = "a ruined plain under storm light"
         codes = [f.code for f in check_shot(shot).findings]
         self.assertIn("no-scale-anchor", codes)
+
+
+class TestSceneMode(unittest.TestCase):
+    def _scene(self):
+        return json.loads((EXAMPLES / "scene-product-ad.json").read_text(encoding="utf-8"))
+
+    def test_good_scene_scores_high(self):
+        from shotforge import check_scene
+        self.assertGreaterEqual(check_scene(self._scene()).score, 90)
+
+    def test_lock_drift_flagged(self):
+        from shotforge import check_scene
+        scene = self._scene()
+        scene["shots"][1]["consistency_locks"] = ["a totally different shoe"]
+        codes = [f.code for f in check_scene(scene).findings]
+        self.assertIn("shot2-lock-drift", codes)
+
+    def test_compile_scene_has_both_shots(self):
+        from shotforge import compile_scene
+        out = compile_scene(self._scene())
+        self.assertIn("Shot 1", out); self.assertIn("Shot 2", out)

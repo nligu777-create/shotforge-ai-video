@@ -115,6 +115,17 @@ Verdicts: **90+ READY** (probe one generation) · **80–89 USABLE** · **70–7
 
 > Model prompt budgets in ShotForge are **editable defaults, not official platform limits**. Platforms change limits without notice — verify on the platform you use, and PRs with sourced updates are welcome.
 
+## Scene mode 多镜场景模式 (v0.4)
+
+One JSON, many shots, continuity enforced across cuts: scene-level identity
+locks must survive every shot, geography keeps subjects from teleporting
+across the axis, end states carry damage/dust/position into the next shot.
+
+```bash
+shotforge check examples/scene-product-ad.json
+shotforge compile examples/scene-product-ad.json
+```
+
 ## Knowledge base 知识库
 
 [docs/knowledge-base.md](docs/knowledge-base.md) — texture seven layers,

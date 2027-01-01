@@ -1,0 +1,112 @@
+{
+  "title": "Sneaker splash — 2-shot scene",
+  "model": "seedance",
+  "target_duration": 9,
+  "geography": "wet black studio floor, water sheet center frame, rim light behind-left, camera stays on the south side",
+  "consistency_locks": [
+    "same shoe model and red swoosh placement in every frame",
+    "no second shoe appears",
+    "water stays clear, no foam"
+  ],
+  "shots": [
+    {
+      "title": "Sneaker splash product ad",
+      "model": "seedance",
+      "duration": 5,
+      "aspect_ratio": "9:16",
+      "subject": "a single white-and-red running shoe with a translucent air sole",
+      "scene": "a wet black studio floor with a shallow sheet of water",
+      "style": "photorealistic product film, crisp reflections, frozen palette of black, white, red",
+      "camera": "low tracking shot at floor level, slight handheld lag",
+      "lighting": "one hard rim light from behind-left, soft top fill",
+      "first_frame": "shoe suspended above still water, toe pointing camera-left",
+      "last_frame": "shoe resting in rippling water, logo facing camera",
+      "consistency_locks": [
+        "same shoe model and red swoosh placement in every frame",
+        "no second shoe appears",
+        "water stays clear, no foam"
+      ],
+      "negative": [
+        "extra shoes",
+        "warped logo",
+        "text",
+        "watermark",
+        "morphing sole"
+      ],
+      "beats": [
+        {
+          "start": 0,
+          "end": 1.2,
+          "action": "the shoe drops from above and strikes the water surface toe-first",
+          "contact": "toe cap breaks the water sheet",
+          "reaction": "a crown splash rises around the toe",
+          "camera": "camera pushes in fast, then brakes",
+          "end_state": "shoe half-submerged, splash at peak height"
+        },
+        {
+          "start": 1.2,
+          "end": 2.8,
+          "action": "the shoe slides forward through the water and rolls onto its side",
+          "contact": "sole edge carves a V-shaped wake",
+          "reaction": "droplets arc off the heel and catch the rim light",
+          "camera": "tracking left to right at floor level",
+          "end_state": "shoe on its side, wake spreading"
+        },
+        {
+          "start": 2.8,
+          "end": 5,
+          "action": "the shoe rocks back upright and settles as ripples expand outward",
+          "contact": "sole presses flat into the water film",
+          "reaction": "concentric ripples reach the frame edges",
+          "camera": "slow push-in to hero framing, then hold",
+          "end_state": "shoe upright and still, logo readable, water calming"
+        }
+      ]
+    },
+    {
+      "title": "Hero hold",
+      "model": "seedance",
+      "duration": 4,
+      "aspect_ratio": "9:16",
+      "subject": "a single white-and-red running shoe with a translucent air sole",
+      "scene": "a wet black studio floor with a shallow sheet of water",
+      "style": "photorealistic product film, crisp reflections, frozen palette of black, white, red",
+      "camera": "low tracking shot at floor level, slight handheld lag",
+      "lighting": "one hard rim light from behind-left, soft top fill",
+      "first_frame": "shoe suspended above still water, toe pointing camera-left",
+      "last_frame": "shoe resting in rippling water, logo facing camera",
+      "consistency_locks": [
+        "same shoe model and red swoosh placement in every frame",
+        "no second shoe appears",
+        "water stays clear, no foam"
+      ],
+      "negative": [
+        "extra shoes",
+        "warped logo",
+        "text",
+        "watermark",
+        "morphing sole"
+      ],
+      "beats": [
+        {
+          "start": 0,
+          "end": 2,
+          "action": "the shoe lifts slowly out of the water and rotates toward camera",
+          "contact": "water sheet stretches and breaks off the sole",
+          "reaction": "droplets fall in a curtain, rim light through them",
+          "camera": "slow orbit, witness lag",
+          "end_state": "shoe floating at hero angle, logo readable"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "action": "the shoe settles back down and the ripples flatten to a mirror",
+          "contact": "sole kisses the water film",
+          "reaction": "reflection locks under the shoe",
+          "camera": "push-in then hold",
+          "end_state": "shoe still, mirror reflection, end card space above"
+        }
+      ]
+    }
+  ]
+}
