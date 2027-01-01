@@ -12,6 +12,22 @@
 
 ---
 
+## What it catches 一眼看懂
+
+A vague brief scores 37 and gets blocked before it burns quota:
+
+```text
+$ shotforge check bad-brief.json
+Score: 37/100  -  DO NOT GENERATE - fix errors first
+  ! [no-scene] scene is empty - the model will invent it (-8)
+  ✗ [no-beats] no timed action beats - this is how you get a moving GIF instead of a video (-30)
+  · [empty-adjectives] style leans on ['8k','cinematic','epic','masterpiece'] - trade them for physical detail (-2)
+  ! [weak-locks] fewer than 2 consistency locks - costume/face/prop drift is likely (-8)
+```
+
+The same shot written as timed beats with contact points, anchors and locks scores 100.
+One blocked re-roll pays for the check: text preflight is nearly free, a failed render costs the whole quota.
+
 ## The problem
 
 Most failed AI video generations don't fail because the adjectives were wrong.
@@ -141,3 +157,9 @@ New model profiles, preset briefs, checker rules with a failing example, and tra
 ## License
 
 [MIT](LICENSE)
+
+## Sister tools 姊妹工具
+
+- [ClipCost](https://github.com/nligu777-create/clipcost-ai-video) — AI video cost calculator incl. re-rolls
+- [BeatSplit](https://github.com/nligu777-create/beatsplit-ai-video) — per-second beat splitter & timeline validator
+- [AnchorSheet](https://github.com/nligu777-create/anchorsheet-ai-video) — character consistency anchor-sheet generator
